@@ -95,6 +95,17 @@ abstract class TagDefinition
             return $labels;
         }
 
+        // A definition that answers `values()` itself has no tag tree to read
+        // names from — and asking for one would open a database connection
+        // just to label a fixed list.
+        if (! static::valuesMutable()) {
+            foreach (static::values() as $value) {
+                $labels[$value] = Str::headline($value);
+            }
+
+            return $labels;
+        }
+
         // Database-backed: the value tag's own name is the label a person
         // typed, so it beats anything derived from the slug.
         $names = static::tag()->children()->pluck('name', 'slug')->all();

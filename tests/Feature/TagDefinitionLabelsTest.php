@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\DB;
+use RobinsonRyan\Taxon\Tests\Fixtures\Definitions\FixedValuesDefinition;
 use RobinsonRyan\Taxon\Tests\Fixtures\Definitions\LabelledDefinition;
 use RobinsonRyan\Taxon\Tests\Fixtures\Definitions\PipelineDefinition;
 use RobinsonRyan\Taxon\Tests\Fixtures\Definitions\PriorityDefinition;
@@ -53,4 +55,15 @@ it('gives a database-backed definition with no values an empty label map', funct
 
 it('answers with one entry per value it holds', function (): void {
     expect(array_keys(StatusDefinition::labels()))->toBe(StatusDefinition::values());
+});
+
+it('labels a definition that answers values() itself without touching the database', function (): void {
+    DB::listen(function (): void {
+        throw new RuntimeException('labels() queried the database for a fixed value list.');
+    });
+
+    expect(FixedValuesDefinition::labels())->toBe([
+        'part' => 'Part',
+        'service_provider' => 'Service Provider',
+    ]);
 });
