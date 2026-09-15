@@ -18,10 +18,15 @@ return [
     | Primary Key Type
     |--------------------------------------------------------------------------
     |
-    | Supported: "incrementing", "uuid7"
+    | Supported: "uuid7", "incrementing"
+    |
+    | uuid7 is the default: the database (PostgreSQL 18+) generates every key
+    | via its native uuidv7() column default, and nothing mints one in PHP.
+    | Set "incrementing" only for an application whose tables are keyed by
+    | bigint sequences.
     |
     */
-    'id_type' => 'incrementing',
+    'id_type' => 'uuid7',
 
     /*
     |--------------------------------------------------------------------------

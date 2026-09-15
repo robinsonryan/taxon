@@ -14,7 +14,12 @@ describe('Phase 1 Scaffolding', function (): void {
         expect(config('taxon.tables.taggables'))->toBe('taggables');
     });
 
-    it('has default id_type as incrementing', function (): void {
-        expect(config('taxon.id_type'))->toBe('incrementing');
+    it('ships uuid7 as the default id_type', function (): void {
+        // TestCase pins the runtime config to incrementing for the shared
+        // fixture schema, so read the shipped file rather than the container.
+        /** @var array<string, mixed> $shipped */
+        $shipped = require __DIR__ . '/../../config/taxon.php';
+
+        expect($shipped['id_type'])->toBe('uuid7');
     });
 });
