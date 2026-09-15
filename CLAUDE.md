@@ -232,8 +232,11 @@ inherits the `getAttribute` override.
 type. `taggable_id_type` is `null` by default, meaning "follow `id_type`" — set
 it only for a mixed app (uuid7 tags over integer-keyed models, or the reverse).
 Until 2026-08-08 the migration called `uuidMorphs('taggable')` unconditionally,
-which made the shipped default (`incrementing`) emit a real `uuid` column on
-Postgres and reject integer keys on insert.
+which made the then-default (`incrementing`) emit a real `uuid` column on
+Postgres and reject integer keys on insert. Since 0.6.0 the shipped default is
+`uuid7`; `tests/TestCase.php` still pins the shared schema to `incrementing`
+because its fixture consumer tables are bigint-keyed, and the uuid7 path has its
+own suite (`Uuid7DatabaseGeneratedKeysTest`, `PostgresTaggableIdTypeTest`).
 
 **Anything about column *types* must be tested on Postgres, not SQLite.** SQLite
 compiles `uuid`, `bigint` and `varchar` down to the same loose affinity, which is

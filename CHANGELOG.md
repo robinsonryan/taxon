@@ -11,7 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > to `>=0.4.0 <0.5.0`, so **every minor release may break** — which is the point.
 > It will go to `1.0.0` when the consuming apps ship publicly.
 
-## [0.5.1] - 2026-08-17
+## [0.6.0] - 2026-09-15
+
+### Changed
+- **BREAKING: the shipped `id_type` default is now `uuid7`, not `incrementing`.** Every
+  first-party consumer already sets `uuid7` explicitly, so none of them changes
+  behaviour. A consumer that relied on the old default — publishing no config, or
+  publishing it without touching `id_type` — and whose tables are bigint-keyed must
+  now set `'id_type' => 'incrementing'` before its next `migrate`, or the tags tables
+  come out uuid-keyed. Because `taggable_id_type` follows `id_type` when `null`, such
+  a consumer would also see `taggables.taggable_id` become a `uuid` column and reject
+  its integer model keys on insert. The rule this encodes: the database generates
+  UUID7 keys by default, and integer keys are the opt-in
+
 
 A defect-fix release for 0.5.0. If you are on 0.5.0 and you seed, take this one:
 `composer require robinsonryan/taxon:^0.5.1`. No migration, no schema change, no

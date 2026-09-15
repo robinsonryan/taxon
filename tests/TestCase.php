@@ -42,7 +42,10 @@ abstract class TestCase extends Orchestra
             'sslmode' => 'prefer',
         ]);
 
-        // Default to incrementing IDs
+        // The shared fixture schema (tests/Fixtures) is bigint-keyed, so the
+        // suite runs in incrementing mode regardless of the shipped default
+        // (uuid7 since 0.6.0). The uuid7 path has its own tests that build
+        // their schema per test.
         $app['config']->set('taxon.id_type', 'incrementing');
 
         // Register the package migrations (the service provider only publishes
