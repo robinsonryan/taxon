@@ -64,6 +64,59 @@ abstract class TagDefinition
         return array_values(array_unique([...$declared, ...$children]));
     }
 
+    /**
+     * What to call each value this definition holds, keyed by the value.
+     *
+     * `values()` answers *which* values exist; nothing until now answered what
+     * a person should see, so every select box, badge and CSV export wrote its
+     * own `ucfirst(str_replace('_', ' ', $value))`. The answer belongs with the
+     * definition: an enum case that exposes `label()` names itself, a value tag
+     * carries the name it was created with, and anything else falls back to the
+     * value in headline case.
+     *
+     * @return array<string, string>
+     */
+    public static function labels(): array
+    {
+        $labels = [];
+
+        if ($enum = static::enum()) {
+            /** @var list<BackedEnum> $cases */
+            $cases = $enum::cases();
+
+            foreach ($cases as $case) {
+                $value = (string) $case->value;
+
+                $labels[$value] = method_exists($case, 'label')
+                    ? (string) $case->label()
+                    : Str::headline($value);
+            }
+
+            return $labels;
+        }
+
+        // A definition that answers `values()` itself has no tag tree to read
+        // names from — and asking for one would open a database connection
+        // just to label a fixed list.
+        if (! static::valuesMutable()) {
+            foreach (static::values() as $value) {
+                $labels[$value] = Str::headline($value);
+            }
+
+            return $labels;
+        }
+
+        // Database-backed: the value tag's own name is the label a person
+        // typed, so it beats anything derived from the slug.
+        $names = static::tag()->children()->pluck('name', 'slug')->all();
+
+        foreach (static::values() as $value) {
+            $labels[$value] = is_string($names[$value] ?? null) ? $names[$value] : Str::headline($value);
+        }
+
+        return $labels;
+    }
+
     public static function valuesMutable(): bool
     {
         if (static::enum() !== null) {
