@@ -11,6 +11,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > to `>=0.4.0 <0.5.0`, so **every minor release may break** — which is the point.
 > It will go to `1.0.0` when the consuming apps ship publicly.
 
+## [0.7.0] - 2026-12-03
+
+### Added
+- **A definition can name its values.** `TagDefinition::labels()` returns what to
+  call each value, keyed by the value: an enum case that exposes `label()` names
+  itself, a database-backed value tag carries the name it was created with, and
+  anything else falls back to the value in headline case. A definition that
+  answers `values()` from its own list labels it without touching the database.
+- **A rules array can validate against a definition.** `new Rules\TaxonValue(MyDefinition::class)`
+  accepts exactly the values the definition holds at validation time, so a
+  database-backed definition accepts a value an administrator added since the
+  request was written. It fails with the framework's `validation.in` message.
+
+### Upgrading
+- Nothing to migrate. This is a minor release under caret-on-zero because
+  `labels()` is a new public static method on `TagDefinition`: a subclass that
+  already declares its own `labels()` with a different signature will no longer
+  load. Rename or align that method before taking `^0.7.0`.
+
 ## [0.6.0] - 2026-09-15
 
 ### Changed
