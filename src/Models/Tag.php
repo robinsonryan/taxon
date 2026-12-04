@@ -250,7 +250,7 @@ class Tag extends Model
 
     /**
      * @param  array<array{id?: int|string, name: string}>  $values
-     * @return \Illuminate\Database\Eloquent\Collection<int, Tag>
+     * @return \Illuminate\Database\Eloquent\Collection<int, static>
      */
     public function syncChildren(array $values): \Illuminate\Database\Eloquent\Collection
     {
